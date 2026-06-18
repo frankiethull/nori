@@ -1,0 +1,64 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+# nori
+
+This repo contains R bindings for synthefy-nori.   
+
+"Nori is a tabular foundation model for regression via in-context learning (ICL). Given a few labeled rows as context, it predicts on new query rows in a single forward pass, with no task-specific training or fine-tuning. The model is trained entirely on synthetic data." For more information, visit the python repository. https://github.com/Synthefy/synthefy-nori
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+synthefy-nori bindings for R. 
+
+## Installation
+
+You can install the development version of nori like so:
+
+``` r
+pak::pak("frankiethull/nori")
+```
+
+## Example
+
+This is a basic example which shows you how to solve a common problem:
+
+```{r example}
+library(nori)
+library(rsample)
+
+corn_data <- maize::corn_data
+
+corn_splits <- initial_validation_split(corn_data)
+train <- training(corn_splits)
+validate <- validation(corn_splits)
+test <- testing(corn_splits)
+```
+
+### Regression 
+
+```{r}
+fit_reg <- nori_fit(
+  train |> dplyr::select(-height, -type),
+  train$height,
+  device = 'cpu'
+)
+
+preds <- nori_predict(fit_reg, test |> dplyr::select(-height, -type))
+
+preds
+```
+
